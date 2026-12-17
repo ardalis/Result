@@ -6,11 +6,7 @@
     <Description>A simple package to implement Shouldly with the Ardalis.Result package.</Description>
     <Summary>A simple package to implement Shouldly with the Ardalis.Result package.</Summary>
     <PackageTags>result;pattern;testing;assertions;Shouldly;Validation</PackageTags>
-    <PackageReleaseNotes>
-      1.0.0 - Initial release. Shouldly assertions (ShouldBeSuccess, ShouldBeNotFound, ShouldBeInvalid, ShouldHaveValidationErrorWith*, etc.) for Result and Result&lt;T&gt;.
-    </PackageReleaseNotes>
     <AssemblyName>Ardalis.Result.Shouldly</AssemblyName>
-    <Version>1.0.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
