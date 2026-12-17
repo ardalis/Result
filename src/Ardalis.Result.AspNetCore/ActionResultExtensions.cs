@@ -49,7 +49,7 @@ namespace Ardalis.Result.AspNetCore
 
         internal static ActionResult ToActionResult(this ControllerBase controller, IResult result)
         {
-            var actionProps = controller.ControllerContext.ActionDescriptor.Properties;
+            var actionProps = ((ActionContext)controller.ControllerContext).ActionDescriptor.Properties;
 
             var resultStatusMap = actionProps.ContainsKey(ResultConvention.RESULT_STATUS_MAP_PROP)
                 ? (actionProps[ResultConvention.RESULT_STATUS_MAP_PROP] as ResultStatusMap)
