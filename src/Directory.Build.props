@@ -12,6 +12,13 @@
 		<PackageIcon>icon.png</PackageIcon>
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
 		<EmbedUntrackedSources>true</EmbedUntrackedSources>
+
+		<!-- Package versions come from the GitHub release: publish.yml passes -p:Version and
+		     -p:ReleaseTag from the release tag. A global -p:Version overrides this default,
+		     which only applies to local/CI builds and marks their packages as not-for-release. -->
+		<Version>0.0.0-local</Version>
+		<PackageReleaseNotes Condition="'$(ReleaseTag)' != ''">https://github.com/ardalis/Result/releases/tag/$(ReleaseTag)</PackageReleaseNotes>
+		<PackageReleaseNotes Condition="'$(ReleaseTag)' == ''">https://github.com/ardalis/Result/releases</PackageReleaseNotes>
 	</PropertyGroup>
 
 </Project>

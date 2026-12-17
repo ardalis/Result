@@ -4,7 +4,7 @@ Guidance for AI coding agents (and human contributors) working in this repositor
 
 ## What This Is
 
-`Ardalis.Result` implements the Result pattern: a way for service/domain methods to return success *or* one of many non-success states (NotFound, Invalid, Conflict, Forbidden, etc.) without throwing exceptions, in a form that maps cleanly onto HTTP status codes. The repo ships five independently versioned NuGet packages:
+`Ardalis.Result` implements the Result pattern: a way for service/domain methods to return success *or* one of many non-success states (NotFound, Invalid, Conflict, Forbidden, etc.) without throwing exceptions, in a form that maps cleanly onto HTTP status codes. The repo ships five NuGet packages, all released together under one version:
 
 - **`Ardalis.Result`** (`src/Ardalis.Result`) — the core abstraction. No third-party dependencies. The other packages and any consumer depend on this.
 - **`Ardalis.Result.AspNetCore`** (`src/Ardalis.Result.AspNetCore`) — translates `Result`/`Result<T>` into MVC `ActionResult` and Minimal API `IResult`. Depends on the ASP.NET Core shared framework.
@@ -12,7 +12,7 @@ Guidance for AI coding agents (and human contributors) working in this repositor
 - **`Ardalis.Result.FluentAssertions`** (`src/Ardalis.Result.FluentAssertions`) — `ShouldBe*` test assertions for results.
 - **`Ardalis.Result.Shouldly`** (`src/Ardalis.Result.Shouldly`) — the same `ShouldBe*` assertions built on Shouldly. They extend `Result<T>`, so they also work on non-generic `Result` (which is a `Result<Result>`).
 
-Core/AspNetCore/FluentValidation are versioned together (currently `10.1.0`, set in each `.csproj`); FluentAssertions and Shouldly are each on their own track (both `1.0.0`). Release notes live inline in the `<PackageReleaseNotes>` of each `.csproj`.
+All five packages share one version, taken from the GitHub release tag at publish time (see CI and Publishing). Project files carry **no** `<Version>`; `src/Directory.Build.props` defaults it to `0.0.0-local` so local and CI builds are never mistaken for a release. Release notes live in the GitHub release; each package's `PackageReleaseNotes` links to it.
 
 ## Common Commands
 
@@ -77,7 +77,7 @@ Other cross-cutting build facts:
 ## CI and Publishing
 
 - **`.github/workflows/dotnetcore.yml`** is the PR/main build, in two jobs. **`build`** (ubuntu) installs .NET 10 + 11, then `restore` → `build -c Release` (this still compiles the net48 targets) → `dotnet test --framework net10.0` and `--framework net11.0` with `XPlat Code Coverage`. **`net48`** (windows-latest) runs the four net48-targeting test projects with `--framework net48` — if you touch multi-targeting, expect this job to catch regressions. Coverage (from the Linux job only) is summarized and posted back to the PR by `comment-on-pr.yml`.
-- **`publish.yml`** publishes **every** package under `src/` to NuGet when a GitHub **release is published**. It builds, runs the net10.0/net11.0 tests, packs each `src/*/*.csproj`, and pushes with `--skip-duplicate`, so only packages whose `<Version>` was bumped since their last release actually ship. To release: bump the version (and `<PackageReleaseNotes>`) in each `.csproj` you want to ship, merge, then publish a GitHub release. It authenticates with **NuGet trusted publishing** (OIDC via `NuGet/login`), not a stored API key. The trusted publishing policy on nuget.org is tied to this repo and the `publish.yml` file name, so renaming the workflow breaks publishing until the policy is updated.
+- **`publish.yml`** publishes **every** package under `src/` to NuGet when a GitHub **release is published**, all at the release's version: tag `v10.2.0` → `10.2.0`, `v11.0.0-beta.1` → `11.0.0-beta.1` (passed as `-p:Version` and `-p:ReleaseTag` to build and pack). The tag must look like `vX.Y.Z` or `vX.Y.Z-suffix`, and a suffix requires the release to be marked pre-release (and vice versa), or the workflow fails before building. It then runs the net10.0/net11.0 tests, packs each `src/*/*.csproj`, and pushes with `--skip-duplicate` (so re-running a partly pushed release is safe). To release: merge to `main`, then publish a GitHub release with the new tag and its notes. Don't add a `<Version>` to a project file. It authenticates with **NuGet trusted publishing** (OIDC via `NuGet/login`), not a stored API key. The trusted publishing policy on nuget.org is tied to this repo and the `publish.yml` file name, so renaming the workflow breaks publishing until the policy is updated.
 - **`jekyll-gh-pages.yml`** publishes `docs/` to <https://result.ardalis.com> on changes under `docs/`.
 
 ## Architecture
