@@ -1,0 +1,22 @@
+version: 2
+updates:
+  # Keep the actions used by .github/workflows current.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  # Jekyll gems for the docs site (result.ardalis.com).
+  - package-ecosystem: "bundler"
+    directory: "/docs"
+    schedule:
+      interval: "monthly"
+    groups:
+      docs-gems:
+        patterns: ["*"]
+
+  # NuGet versions are managed by hand in Directory.Packages.props (some packages,
+  # e.g. FluentAssertions, are deliberately held back), so no nuget entry here.

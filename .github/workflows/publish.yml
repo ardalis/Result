@@ -24,8 +24,33 @@ jobs:
             10.0.x
             11.0.x
 
+      # Every package ships with the release's version: tag v10.2.0 -> 10.2.0,
+      # v11.0.0-beta.1 -> 11.0.0-beta.1. Project files carry no version of their own.
+      - name: Get version from release tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          VERSION="${TAG#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Release tag '$TAG' is not a version like v1.2.3 or v1.2.3-beta.1"
+            exit 1
+          fi
+          # Keep the GitHub release type and the NuGet version type in step.
+          if [[ "$PRERELEASE" == "true" && "$VERSION" != *-* ]]; then
+            echo "::error::Release is marked pre-release but '$TAG' has no pre-release suffix (e.g. v1.2.3-beta.1)"
+            exit 1
+          fi
+          if [[ "$PRERELEASE" != "true" && "$VERSION" == *-* ]]; then
+            echo "::error::'$TAG' is a pre-release version; mark the GitHub release as a pre-release"
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
+          echo "Publishing version $VERSION"
+
       - name: Build
-        run: dotnet build --configuration Release
+        run: dotnet build --configuration Release -p:Version="$VERSION" -p:ReleaseTag="$RELEASE_TAG"
 
       # net48 can't run on Linux (the .NET 11 SDK dropped Mono support); the
       # .NET Core workflow's Windows job covers it on every PR and push to main.
@@ -35,14 +60,14 @@ jobs:
       - name: Test (net11.0)
         run: dotnet test --configuration Release --no-build --framework net11.0
 
-      # Each package under src/ carries its own <Version> in its .csproj, so a
-      # release pushes every package and --skip-duplicate skips the ones whose
-      # version is already on nuget.org. Bump a package's version to ship it.
+      # --no-build re-evaluates the project, so pass the same version again.
       - name: Pack
         run: |
           for proj in src/*/*.csproj; do
-            dotnet pack "$proj" --configuration Release --no-build --output ./artifacts
+            dotnet pack "$proj" --configuration Release --no-build --output ./artifacts \
+              -p:Version="$VERSION" -p:ReleaseTag="$RELEASE_TAG"
           done
+          ls ./artifacts
 
       - name: NuGet login (trusted publishing)
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
@@ -50,5 +75,6 @@ jobs:
         with:
           user: ardalis
 
+      # --skip-duplicate lets a re-run finish a partly pushed release.
       - name: Push to NuGet
         run: dotnet nuget push "./artifacts/*.nupkg" --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
