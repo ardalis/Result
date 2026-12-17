@@ -307,6 +307,31 @@ public async Task<Result<BlogCategory>> UpdateAsync(BlogCategory blogCategory)
 }
 ```
 
+### Creating Results in Generic Code (e.g. a MediatR Validation Behavior)
+
+On .NET 7 and later, `Result` and `Result<T>` implement `IResultFactory<TSelf>`, which exposes the non-success factory methods (`Invalid`, `Error`, `NotFound`, `Forbidden`, `Unauthorized`, `Conflict`, `CriticalError`, `Unavailable`, `NoContent`) as static abstract members. That lets generic code that only knows the result type, such as a pipeline behavior, return a failed result of the right type without reflection:
+
+```csharp
+public class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TRequest>> validators)
+    : IPipelineBehavior<TRequest, TResponse>
+    where TRequest : IRequest<TResponse>
+    where TResponse : IResultFactory<TResponse>
+{
+    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
+    {
+        var context = new ValidationContext<TRequest>(request);
+        var results = await Task.WhenAll(validators.Select(v => v.ValidateAsync(context, cancellationToken)));
+        var errors = results.SelectMany(r => r.AsErrors()).ToList();
+
+        return errors.Count > 0
+            ? TResponse.Invalid(errors)
+            : await next();
+    }
+}
+```
+
+This works for handlers that return `Result` or any `Result<T>`. `PagedResult<T>` does not implement the interface, so a request returning `PagedResult<T>` won't satisfy the constraint. Register the behavior only for requests that return a result type. `IResultFactory<TSelf>` isn't available when targeting `netstandard2.0` or .NET Framework, because static abstract interface members need .NET 7 or later.
+
 ### Asserting on Results in Tests with Shouldly
 
 The [Ardalis.Result.Shouldly](https://www.nuget.org/packages/Ardalis.Result.Shouldly/) package adds [Shouldly](https://github.com/shouldly/shouldly) assertions for `Result` and `Result<T>`:

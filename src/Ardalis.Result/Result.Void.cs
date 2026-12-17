@@ -3,6 +3,9 @@
 namespace Ardalis.Result
 {
     public class Result : Result<Result>
+#if NET7_0_OR_GREATER
+        , IResultFactory<Result>
+#endif
     {
         public Result() : base() { }
 
