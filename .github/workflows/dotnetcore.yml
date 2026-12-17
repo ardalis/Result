@@ -53,7 +53,7 @@ jobs:
         output: 'both'
 
     - name: Upload code coverage results artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       if: success() || failure()
       with:
         name: code-coverage-results
@@ -65,10 +65,10 @@ jobs:
       shell: bash
       env:
         PR_NUMBER: ${{ github.event.number }}
-      run: echo $PR_NUMBER > pr-number.txt
+      run: echo "$PR_NUMBER" > pr-number.txt
 
     - name: Upload the PR number
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       if: github.event_name == 'pull_request' &&  (success() || failure())
       with:
         name: pr-number
