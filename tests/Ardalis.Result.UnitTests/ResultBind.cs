@@ -357,6 +357,23 @@ namespace Ardalis.Result.UnitTests
             actual.Value.Should().BeNull();
         }
 
+        [Fact]
+        public void Bind_VoidResultToResultT_PassesSourceResult()
+        {
+            var source = Result.SuccessWithMessage("message");
+            Result callbackArg = null;
+
+            var actual = source.Bind(res =>
+            {
+                callbackArg = res;
+                return Result<string>.Success("done");
+            });
+
+            callbackArg.Should().BeSameAs(source);
+            callbackArg.SuccessMessage.Should().Be("message");
+            actual.Value.Should().Be("done");
+        }
+
         private record Foo(string Bar);
 
         private class FooDto
