@@ -6,6 +6,9 @@ using System.Text.Json.Serialization;
 namespace Ardalis.Result
 {
     public class Result<T> : IResult
+#if NET7_0_OR_GREATER
+        , IResultFactory<Result<T>>
+#endif
     {
         protected Result() { }
 
