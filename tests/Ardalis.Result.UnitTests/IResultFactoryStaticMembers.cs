@@ -99,6 +99,58 @@ public class IResultFactoryStaticMembers
         voidResult.Status.Should().Be(status);
     }
 
+    [Theory]
+    [InlineData(ResultStatus.Error)]
+    [InlineData(ResultStatus.Forbidden)]
+    [InlineData(ResultStatus.Unauthorized)]
+    [InlineData(ResultStatus.Conflict)]
+    [InlineData(ResultStatus.CriticalError)]
+    [InlineData(ResultStatus.Unavailable)]
+    [InlineData(ResultStatus.NoContent)]
+    public void CreatesEachStatusForPagedResultWithNullPagedInfo(ResultStatus status)
+    {
+        var result = Create<PagedResult<List<string>>>(status);
+
+        result.Should().BeOfType<PagedResult<List<string>>>();
+        result.Status.Should().Be(status);
+        result.PagedInfo.Should().BeNull();
+        result.Value.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task CreatesInvalidPagedResultForPagedResponse()
+    {
+        PagedResult<List<string>> result = await ValidateThenContinue(
+            [SampleError],
+            () => Task.FromResult(new PagedResult<List<string>>(new PagedInfo(1, 10, 1, 1), ["a"])));
+
+        result.Should().BeOfType<PagedResult<List<string>>>();
+        result.Status.Should().Be(ResultStatus.Invalid);
+        result.ValidationErrors.Should().ContainSingle().Which.Should().Be(SampleError);
+        result.PagedInfo.Should().BeNull();
+    }
+
+    [Fact]
+    public void CreatesNotFoundForPagedResult()
+    {
+        var result = CreateNotFound<PagedResult<int>>("missing");
+
+        result.Status.Should().Be(ResultStatus.NotFound);
+        result.Errors.Should().Equal("missing");
+        result.PagedInfo.Should().BeNull();
+    }
+
+    [Fact]
+    public void CreatesErrorWithErrorListForPagedResult()
+    {
+        var result = CreateError<PagedResult<string>>(new ErrorList(["boom"], "abc-123"));
+
+        result.Status.Should().Be(ResultStatus.Error);
+        result.Errors.Should().Equal("boom");
+        result.CorrelationId.Should().Be("abc-123");
+        result.PagedInfo.Should().BeNull();
+    }
+
     [Fact]
     public void CreatesErrorWithErrorListAndCorrelationId()
     {

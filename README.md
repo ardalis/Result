@@ -330,7 +330,7 @@ public class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TReq
 }
 ```
 
-This works for handlers that return `Result` or any `Result<T>`. `PagedResult<T>` does not implement the interface, so a request returning `PagedResult<T>` won't satisfy the constraint. Register the behavior only for requests that return a result type. `IResultFactory<TSelf>` isn't available when targeting `netstandard2.0` or .NET Framework, because static abstract interface members need .NET 7 or later.
+This works for handlers that return `Result`, `Result<T>`, or `PagedResult<T>`. `PagedResult<T>` re-declares the failure factory methods so they return `PagedResult<T>`, and a failed paged result has a `null` `PagedInfo`. Register the behavior only for requests that return a result type. `IResultFactory<TSelf>` isn't available when targeting `netstandard2.0` or .NET Framework, because static abstract interface members need .NET 7 or later.
 
 ### Asserting on Results in Tests with Shouldly
 
