@@ -780,6 +780,42 @@ namespace Ardalis.Result.UnitTests
             actual.Errors.Single().Should().Be(errorMessage);
         }
 
+        [Fact]
+        public async Task BindAsync_VoidResultWithAsyncBindFunction_PassesSourceResult()
+        {
+            var source = Result.SuccessWithMessage("message");
+            Result callbackArg = null;
+
+            var actual = await source.BindAsync(async res =>
+            {
+                await Task.Delay(1);
+                callbackArg = res;
+                return Result.Success();
+            });
+
+            callbackArg.Should().BeSameAs(source);
+            callbackArg.SuccessMessage.Should().Be("message");
+            actual.Status.Should().Be(ResultStatus.Ok);
+        }
+
+        [Fact]
+        public async Task BindAsync_VoidAsyncResultWithAsyncBindFunction_PassesSourceResult()
+        {
+            var source = Result.SuccessWithMessage("message");
+            Result callbackArg = null;
+
+            var actual = await Task.FromResult(source).BindAsync(async res =>
+            {
+                await Task.Delay(1);
+                callbackArg = res;
+                return Result.Success();
+            });
+
+            callbackArg.Should().BeSameAs(source);
+            callbackArg.SuccessMessage.Should().Be("message");
+            actual.Status.Should().Be(ResultStatus.Ok);
+        }
+
         private record Foo(string Bar);
 
         private class FooDto
