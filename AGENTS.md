@@ -16,7 +16,7 @@ All five packages share one version, taken from the GitHub release tag at publis
 
 ## Common Commands
 
-Run from the repo root.
+Run from the repo root. The solution file is `Ardalis.Result.slnx` (the XML solution format; it replaced `Ardalis.Result.sln`, so it needs the .NET 9.0.200 SDK or later, or Visual Studio 17.13+). It's the only solution in the root, so `dotnet` commands find it without naming it; CI names it explicitly.
 
 ```bash
 dotnet restore

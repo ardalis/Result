@@ -1,0 +1,29 @@
+<Solution>
+  <Folder Name="/sample/">
+    <File Path="sample/Directory.Build.props" />
+    <Project Path="sample/Ardalis.Result.Sample.Core/Ardalis.Result.Sample.Core.csproj" />
+    <Project Path="sample/Ardalis.Result.Sample.UnitTests/Ardalis.Result.Sample.UnitTests.csproj" />
+    <Project Path="sample/Ardalis.Result.SampleMinimalApi.FunctionalTests/Ardalis.Result.SampleMinimalApi.FunctionalTests.csproj" />
+    <Project Path="sample/Ardalis.Result.SampleMinimalApi/Ardalis.Result.SampleMinimalApi.csproj" />
+    <Project Path="sample/Ardalis.Result.SampleWeb.FunctionalTests/Ardalis.Result.SampleWeb.FunctionalTests.csproj" />
+    <Project Path="sample/Ardalis.Result.SampleWeb/Ardalis.Result.SampleWeb.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Packages.props" />
+  </Folder>
+  <Folder Name="/src/">
+    <File Path="src/Directory.Build.props" />
+    <Project Path="src/Ardalis.Result.AspNetCore/Ardalis.Result.AspNetCore.csproj" />
+    <Project Path="src/Ardalis.Result.FluentAssertions/Ardalis.Result.FluentAssertions.csproj" />
+    <Project Path="src/Ardalis.Result.FluentValidation/Ardalis.Result.FluentValidation.csproj" />
+    <Project Path="src/Ardalis.Result.Shouldly/Ardalis.Result.Shouldly.csproj" />
+    <Project Path="src/Ardalis.Result/Ardalis.Result.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <File Path="tests/Directory.Build.props" />
+    <Project Path="tests/Ardalis.Result.AspNetCore.UnitTests/Ardalis.Result.AspNetCore.UnitTests.csproj" />
+    <Project Path="tests/Ardalis.Result.FluentAssertions.UnitTests/Ardalis.Result.FluentAssertions.UnitTests.csproj" />
+    <Project Path="tests/Ardalis.Result.Shouldly.UnitTests/Ardalis.Result.Shouldly.UnitTests.csproj" />
+    <Project Path="tests/Ardalis.Result.UnitTests/Ardalis.Result.UnitTests.csproj" />
+  </Folder>
+</Solution>

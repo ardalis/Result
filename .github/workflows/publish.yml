@@ -50,15 +50,15 @@ jobs:
           echo "Publishing version $VERSION"
 
       - name: Build
-        run: dotnet build --configuration Release -p:Version="$VERSION" -p:ReleaseTag="$RELEASE_TAG"
+        run: dotnet build Ardalis.Result.slnx --configuration Release -p:Version="$VERSION" -p:ReleaseTag="$RELEASE_TAG"
 
       # net48 can't run on Linux (the .NET 11 SDK dropped Mono support); the
       # .NET Core workflow's Windows job covers it on every PR and push to main.
       - name: Test (net10.0)
-        run: dotnet test --configuration Release --no-build --framework net10.0
+        run: dotnet test Ardalis.Result.slnx --configuration Release --no-build --framework net10.0
 
       - name: Test (net11.0)
-        run: dotnet test --configuration Release --no-build --framework net11.0
+        run: dotnet test Ardalis.Result.slnx --configuration Release --no-build --framework net11.0
 
       # --no-build re-evaluates the project, so pass the same version again.
       - name: Pack
