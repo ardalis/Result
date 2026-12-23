@@ -66,14 +66,16 @@ namespace Ardalis.Result.AspNetCore
 
                     return typeof(Result).IsInstanceOfType(result)
                         ? (ActionResult)controller.StatusCode(statusCode)
-                        : controller.StatusCode(statusCode, result.GetValue());
+                        : controller.StatusCode(statusCode, result.GetValue()).WithDeclaredType(result.ValueType);
                 case ResultStatus.Created:
                     var createdValue = resultStatusOptions.GetResponseObject != null
                         ? resultStatusOptions.GetResponseObject(controller, result)
                         : result.GetValue();
+                    // A configured response object is unrelated to the result's value type
+                    var declaredType = resultStatusOptions.GetResponseObject != null ? null : result.ValueType;
 
                     if(string.IsNullOrEmpty(result.Location))
-                        return controller.Created((string?)null, createdValue);
+                        return controller.Created((string?)null, createdValue).WithDeclaredType(declaredType);
                     
                     var httpRequest = controller.HttpContext.Request;
                     var locationUri = new UriBuilder(httpRequest.Scheme, 
@@ -81,7 +83,7 @@ namespace Ardalis.Result.AspNetCore
                         httpRequest.Host.Port ?? -1,
                         result.Location).Uri.AbsoluteUri;
 
-                    return controller.Created(locationUri, createdValue);
+                    return controller.Created(locationUri, createdValue).WithDeclaredType(declaredType);
                 default:
                     if (resultStatusOptions.ResponseType == null)
                         return controller.StatusCode(statusCode);
@@ -95,6 +97,13 @@ namespace Ardalis.Result.AspNetCore
 
                     return controller.StatusCode(statusCode, responseObject);
             }
+        }
+
+        // Like ActionResult<T>, declare T so that System.Text.Json writes type discriminators for polymorphic values
+        private static ObjectResult WithDeclaredType(this ObjectResult objectResult, Type declaredType)
+        {
+            objectResult.DeclaredType = declaredType;
+            return objectResult;
         }
     }
 }
