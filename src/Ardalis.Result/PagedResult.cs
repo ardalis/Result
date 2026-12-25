@@ -5,8 +5,8 @@ namespace Ardalis.Result
 {
     /// <summary>
     /// A <see cref="Result{T}"/> that also carries paging information.
-    /// The non-success factory methods re-declare those on <see cref="Result{T}"/> so they return a
-    /// <see cref="PagedResult{T}"/>; failed paged results have a null <see cref="PagedInfo"/>.
+    /// The non-success and Accepted factory methods re-declare those on <see cref="Result{T}"/> so they return a
+    /// <see cref="PagedResult{T}"/>; those results have a null <see cref="PagedInfo"/>.
     /// </summary>
     public class PagedResult<T>(PagedInfo pagedInfo, T value) : Result<T>(value)
 #if NET7_0_OR_GREATER
@@ -18,6 +18,23 @@ namespace Ardalis.Result
 
         private static PagedResult<T> Failure(ResultStatus status, IEnumerable<string> errors = null)
             => new(null, default) { Status = status, Errors = errors ?? [] };
+
+        /// <summary>
+        /// The request was accepted for processing, but the processing has not been completed.
+        /// </summary>
+        /// <param name="value">Sets the Value property, such as an identifier the caller can use to track the operation.</param>
+        /// <param name="successMessage">Sets the SuccessMessage property</param>
+        /// <param name="correlationId">Sets the CorrelationId property</param>
+        /// <param name="location">The URL where the status of the operation can be checked.</param>
+        /// <returns>A PagedResult<typeparamref name="T"/> with a null PagedInfo</returns>
+        public new static PagedResult<T> Accepted(T value, string successMessage = null, string correlationId = null, string location = null)
+            => new(null, value)
+            {
+                Status = ResultStatus.Accepted,
+                SuccessMessage = successMessage ?? string.Empty,
+                CorrelationId = correlationId ?? string.Empty,
+                Location = location ?? string.Empty
+            };
 
         /// <summary>
         /// Represents an error that occurred during the execution of the service.

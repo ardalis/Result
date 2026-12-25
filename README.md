@@ -113,6 +113,23 @@ public Result<IEnumerable<WeatherForecast>> GetForecast(ForecastRequestDto model
 }
 ```
 
+### Accepting Work for Asynchronous Processing
+
+When a request is valid but its processing will finish later (for example, a command placed on a message bus), return `Accepted`. It is a success status (`IsSuccess` is `true`) that maps to HTTP 202, and it can carry a value, a success message, a correlation id, and the location where the caller can check progress:
+
+```csharp
+public Result<Guid> SubmitOrder(OrderDto order)
+{
+    var operationId = _queue.Enqueue(order);
+
+    return Result<Guid>.Accepted(operationId,
+        correlationId: order.CorrelationId,
+        location: $"/orders/status/{operationId}");
+}
+```
+
+The value becomes the response body and `location` becomes the `Location` header. The success message and correlation id stay on the `Result` and aren't written to the response. If there is no value to return, use `Result.Accepted()`, or `Result.AcceptedWithMetadata(...)` to set the message, correlation id, or location. `Map` keeps the `Accepted` status and its metadata, and `Bind` runs the next step.
+
 ### Translating Results to ActionResults
 
 Continuing with the domain service example from the previous section, it's important to show that the domain service doesn't know about `ActionResult` or other MVC/etc types. But since it is using a `Result<T>` abstraction, it can return results that are easily mapped to HTTP status codes. Note that the method above returns a `Result<IEnumerable<WeatherForecast>` but in some cases, it might need to return an `Invalid` result, or a `NotFound` result. Otherwise, it returns a `Success` result with the actual returned value (just like an API would return an HTTP 200 and the actual result of the API call).
@@ -215,7 +232,7 @@ By default, Asp Net Core and API Explorer know nothing about `[TranslateResultTo
 services.AddControllers(mvcOptions => mvcOptions.AddDefaultResultConvention());
 ```
 
-This will add `[ProducesResponseType]` for every known `ResultStatus` to every endpoint marked with `[TranslateResultToActionResult]`.
+This will add `[ProducesResponseType]` for every known `ResultStatus` to every endpoint marked with `[TranslateResultToActionResult]`, except `Created` and `Accepted`. If an endpoint returns one of those, add `[ProducesResponseType]` for it yourself.
 To customize ResultConvention behavior, one may use the `AddResultConvention` method:
 
 ```csharp
@@ -240,7 +257,7 @@ services.AddControllers(mvcOptions => mvcOptions
     ));
 ```
 
-`ResultConvention` will add `[ProducesResponseType]` for every result status configured in `ResultStatusMap`. `AddDefaultMap()` maps every known ResultType, so if you want to exclude certain ResultType from being listed (e.g. your app doesn't have authentication and authorization, and you don't want 401 and 403 to be listed as `SupportedResponseType`) you can do this:
+`ResultConvention` will add `[ProducesResponseType]` for every result status configured in `ResultStatusMap` other than `Created` and `Accepted`. `AddDefaultMap()` maps every known ResultType, so if you want to exclude certain ResultType from being listed (e.g. your app doesn't have authentication and authorization, and you don't want 401 and 403 to be listed as `SupportedResponseType`) you can do this:
 
 ```csharp
 services.AddControllers(mvcOptions => mvcOptions
@@ -330,7 +347,7 @@ public class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TReq
 }
 ```
 
-This works for handlers that return `Result`, `Result<T>`, or `PagedResult<T>`. `PagedResult<T>` re-declares the failure factory methods so they return `PagedResult<T>`, and a failed paged result has a `null` `PagedInfo`. Register the behavior only for requests that return a result type. `IResultFactory<TSelf>` isn't available when targeting `netstandard2.0` or .NET Framework, because static abstract interface members need .NET 7 or later.
+This works for handlers that return `Result`, `Result<T>`, or `PagedResult<T>`. `PagedResult<T>` re-declares the failure factory methods (and `Accepted`) so they return `PagedResult<T>`, and a failed or accepted paged result created this way has a `null` `PagedInfo`. Register the behavior only for requests that return a result type. `IResultFactory<TSelf>` isn't available when targeting `netstandard2.0` or .NET Framework, because static abstract interface members need .NET 7 or later.
 
 ### Asserting on Results in Tests with Shouldly
 

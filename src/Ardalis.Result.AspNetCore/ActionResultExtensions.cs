@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Text;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Ardalis.Result.AspNetCore
@@ -82,6 +83,15 @@ namespace Ardalis.Result.AspNetCore
                         result.Location).Uri.AbsoluteUri;
 
                     return controller.Created(locationUri, createdValue);
+                case ResultStatus.Accepted:
+                    var acceptedValue = resultStatusOptions.GetResponseObject != null
+                        ? resultStatusOptions.GetResponseObject(controller, result)
+                        : result.GetValue();
+
+                    return new AcceptedResult(GetAcceptedLocation(controller.HttpContext.Request, result.Location), acceptedValue)
+                    {
+                        StatusCode = statusCode
+                    };
                 default:
                     if (resultStatusOptions.ResponseType == null)
                         return controller.StatusCode(statusCode);
@@ -95,6 +105,17 @@ namespace Ardalis.Result.AspNetCore
 
                     return controller.StatusCode(statusCode, responseObject);
             }
+        }
+
+        // Relative locations are resolved against the host root, as for Created. Absolute ones are kept,
+        // since the status of an accepted operation may be served by a different host.
+        private static string GetAcceptedLocation(HttpRequest request, string location)
+        {
+            if (string.IsNullOrEmpty(location))
+                return null;
+
+            var hostRoot = new Uri($"{request.Scheme}://{request.Host.ToUriComponent()}");
+            return new Uri(hostRoot, location).AbsoluteUri;
         }
     }
 }

@@ -27,6 +27,7 @@ namespace Ardalis.Result
             Errors = result.Errors,
             SuccessMessage = result.SuccessMessage,
             CorrelationId = result.CorrelationId,
+            Location = result.Location,
             ValidationErrors = result.ValidationErrors,
         };
 
@@ -38,7 +39,7 @@ namespace Ardalis.Result
         [JsonInclude]
         public ResultStatus Status { get; protected set; } = ResultStatus.Ok;
 
-        public bool IsSuccess => Status is ResultStatus.Ok or ResultStatus.NoContent or ResultStatus.Created;
+        public bool IsSuccess => Status is ResultStatus.Ok or ResultStatus.NoContent or ResultStatus.Created or ResultStatus.Accepted;
 
         [JsonInclude]
         public string SuccessMessage { get; protected set; } = string.Empty;
@@ -69,6 +70,7 @@ namespace Ardalis.Result
                 Status = Status,
                 SuccessMessage = SuccessMessage,
                 CorrelationId = CorrelationId,
+                Location = Location,
                 Errors = Errors,
                 ValidationErrors = ValidationErrors
             };
@@ -118,6 +120,24 @@ namespace Ardalis.Result
         /// <param name="location">The URL indicating where the newly created resource can be accessed.</param>
         /// <returns>A Result<typeparamref name="T"/> with status Created.</returns>
         public static Result<T> Created(T value, string location) => new(ResultStatus.Created) { Value = value, Location = location };
+
+        /// <summary>
+        /// Represents a request that was accepted for processing, but whose processing has not been completed.
+        /// See also HTTP 202 Accepted: https://en.wikipedia.org/wiki/List_of_HTTP_status_codes#2xx_success
+        /// </summary>
+        /// <param name="value">Sets the Value property, such as an identifier the caller can use to track the operation.</param>
+        /// <param name="successMessage">Sets the SuccessMessage property</param>
+        /// <param name="correlationId">Sets the CorrelationId property</param>
+        /// <param name="location">The URL where the status of the operation can be checked.</param>
+        /// <returns>A Result<typeparamref name="T"/> with status Accepted.</returns>
+        public static Result<T> Accepted(T value, string successMessage = null, string correlationId = null, string location = null)
+            => new(ResultStatus.Accepted)
+            {
+                Value = value,
+                SuccessMessage = successMessage ?? string.Empty,
+                CorrelationId = correlationId ?? string.Empty,
+                Location = location ?? string.Empty
+            };
 
         /// <summary>
         /// Represents an error that occurred during the execution of the service.
