@@ -27,6 +27,12 @@ namespace Ardalis.Result
                 ResultStatus.Created => string.IsNullOrEmpty(result.Location)
                     ? Result<TDestination>.Created(func(result.Value))
                     : Result<TDestination>.Created(func(result.Value), result.Location),
+                ResultStatus.Accepted => Result<TDestination>.Accepted(
+                    func(result.Value),
+                    result.SuccessMessage,
+                    result.CorrelationId,
+                    result.Location
+                ),
                 _ => HandleNonSuccessStatus<TSource, TDestination>(result),
             };
         }
@@ -42,6 +48,12 @@ namespace Ardalis.Result
                 ResultStatus.Created => string.IsNullOrEmpty(result.Location)
                     ? Result<TDestination>.Created(func())
                     : Result<TDestination>.Created(func(), result.Location),
+                ResultStatus.Accepted => Result<TDestination>.Accepted(
+                    func(),
+                    result.SuccessMessage,
+                    result.CorrelationId,
+                    result.Location
+                ),
                 _ => HandleNonSuccessStatus<TDestination>(result),
             };
         }
@@ -57,6 +69,12 @@ namespace Ardalis.Result
                 ResultStatus.Created => string.IsNullOrEmpty(result.Location)
                     ? Result<TDestination>.Created(await func(result.Value))
                     : Result<TDestination>.Created(await func(result.Value), result.Location),
+                ResultStatus.Accepted => Result<TDestination>.Accepted(
+                    await func(result.Value),
+                    result.SuccessMessage,
+                    result.CorrelationId,
+                    result.Location
+                ),
                 _ => HandleNonSuccessStatus<TSource, TDestination>(result),
             };
         }
@@ -73,6 +91,12 @@ namespace Ardalis.Result
                 ResultStatus.Created => string.IsNullOrEmpty(result.Location)
                     ? Result<TDestination>.Created(await func(result.Value))
                     : Result<TDestination>.Created(await func(result.Value), result.Location),
+                ResultStatus.Accepted => Result<TDestination>.Accepted(
+                    await func(result.Value),
+                    result.SuccessMessage,
+                    result.CorrelationId,
+                    result.Location
+                ),
                 _ => HandleNonSuccessStatus<TSource, TDestination>(result),
             };
         }
@@ -88,6 +112,12 @@ namespace Ardalis.Result
                 ResultStatus.Created => string.IsNullOrEmpty(result.Location)
                     ? Result<TDestination>.Created(await func())
                     : Result<TDestination>.Created(await func(), result.Location),
+                ResultStatus.Accepted => Result<TDestination>.Accepted(
+                    await func(),
+                    result.SuccessMessage,
+                    result.CorrelationId,
+                    result.Location
+                ),
                 _ => HandleNonSuccessStatus<TDestination>(result),
             };
         }
@@ -138,6 +168,7 @@ namespace Ardalis.Result
             {
                 ResultStatus.Ok => bindFunc(result.Value),
                 ResultStatus.Created => bindFunc(result.Value),
+                ResultStatus.Accepted => bindFunc(result.Value),
                 _ => HandleNonSuccessStatus<TSource, TDestination>(result),
             };
         }
@@ -151,6 +182,7 @@ namespace Ardalis.Result
             {
                 ResultStatus.Ok => bindFunc(result),
                 ResultStatus.Created => bindFunc(result),
+                ResultStatus.Accepted => bindFunc(result),
                 _ => HandleNonSuccessStatus<TDestination>(result),
             };
         }
@@ -164,6 +196,7 @@ namespace Ardalis.Result
             {
                 ResultStatus.Ok => bindFunc(result.Value),
                 ResultStatus.Created => bindFunc(result.Value),
+                ResultStatus.Accepted => bindFunc(result.Value),
                 _ => HandleNonSuccessStatus(result),
             };
         }
@@ -178,6 +211,7 @@ namespace Ardalis.Result
             {
                 ResultStatus.Ok => await bindFunc(result.Value).ConfigureAwait(false),
                 ResultStatus.Created => await bindFunc(result.Value).ConfigureAwait(false),
+                ResultStatus.Accepted => await bindFunc(result.Value).ConfigureAwait(false),
                 _ => HandleNonSuccessStatus<TSource, TDestination>(result),
             };
         }
@@ -192,6 +226,7 @@ namespace Ardalis.Result
             {
                 ResultStatus.Ok => await bindFunc(result.Value).ConfigureAwait(false),
                 ResultStatus.Created => await bindFunc(result.Value).ConfigureAwait(false),
+                ResultStatus.Accepted => await bindFunc(result.Value).ConfigureAwait(false),
                 _ => HandleNonSuccessStatus(result),
             };
         }
@@ -205,6 +240,7 @@ namespace Ardalis.Result
             {
                 ResultStatus.Ok => await bindFunc(result.Value).ConfigureAwait(false),
                 ResultStatus.Created => await bindFunc(result.Value).ConfigureAwait(false),
+                ResultStatus.Accepted => await bindFunc(result.Value).ConfigureAwait(false),
                 _ => HandleNonSuccessStatus(result),
             };
         }
@@ -218,6 +254,7 @@ namespace Ardalis.Result
             {
                 ResultStatus.Ok => await bindFunc(result).ConfigureAwait(false),
                 ResultStatus.Created => await bindFunc(result).ConfigureAwait(false),
+                ResultStatus.Accepted => await bindFunc(result).ConfigureAwait(false),
                 _ => HandleNonSuccessStatus(result),
             };
         }
@@ -232,6 +269,7 @@ namespace Ardalis.Result
             {
                 ResultStatus.Ok => await bindFunc(result).ConfigureAwait(false),
                 ResultStatus.Created => await bindFunc(result).ConfigureAwait(false),
+                ResultStatus.Accepted => await bindFunc(result).ConfigureAwait(false),
                 _ => HandleNonSuccessStatus<TDestination>(result),
             };
         }
@@ -245,6 +283,7 @@ namespace Ardalis.Result
             {
                 ResultStatus.Ok => await bindFunc(result.Value).ConfigureAwait(false),
                 ResultStatus.Created => await bindFunc(result.Value).ConfigureAwait(false),
+                ResultStatus.Accepted => await bindFunc(result.Value).ConfigureAwait(false),
                 _ => HandleNonSuccessStatus<TSource, TDestination>(result),
             };
         }
@@ -258,6 +297,7 @@ namespace Ardalis.Result
             {
                 ResultStatus.Ok => await bindFunc(result.Value).ConfigureAwait(false),
                 ResultStatus.Created => await bindFunc(result.Value).ConfigureAwait(false),
+                ResultStatus.Accepted => await bindFunc(result.Value).ConfigureAwait(false),
                 _ => HandleNonSuccessStatus(result),
             };
         }
@@ -281,6 +321,7 @@ namespace Ardalis.Result
             {
                 ResultStatus.Ok => bindFunc(result.Value),
                 ResultStatus.Created => bindFunc(result.Value),
+                ResultStatus.Accepted => bindFunc(result.Value),
                 _ => HandleNonSuccessStatus<TSource, TDestination>(result),
             };
         }
@@ -295,6 +336,7 @@ namespace Ardalis.Result
             {
                 ResultStatus.Ok => bindFunc(result.Value),
                 ResultStatus.Created => bindFunc(result.Value),
+                ResultStatus.Accepted => bindFunc(result.Value),
                 _ => HandleNonSuccessStatus(result),
             };
         }
@@ -409,6 +451,12 @@ namespace Ardalis.Result
             {
                 case ResultStatus.Ok:
                     return Result.Success();
+                case ResultStatus.Accepted:
+                    return Result.AcceptedWithMetadata(
+                        result.SuccessMessage,
+                        result.CorrelationId,
+                        result.Location
+                    );
                 case ResultStatus.NotFound:
                     return result.Errors.Any()
                         ? Result.NotFound(result.Errors.ToArray())

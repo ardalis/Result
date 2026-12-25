@@ -194,7 +194,10 @@ public static class FluentAssertionsResultExtensions
     
     public static AndConstraint<ObjectAssertions> ShouldBeSuccessWithMessage(this Result result, string successMessage)
     {
-        return result.ShouldBeEquivalentTo(Result.SuccessWithMessage(successMessage));
+        // Accepted is also a success that can carry a message, along with a correlation id and location.
+        return result.ShouldBeEquivalentTo(result.IsAccepted()
+            ? Result.AcceptedWithMetadata(successMessage, result.CorrelationId, result.Location)
+            : Result.SuccessWithMessage(successMessage));
     }
     
     private static AndConstraint<ObjectAssertions> ShouldBeEquivalentTo(this Result result, Result assertingResult)
