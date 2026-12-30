@@ -88,10 +88,25 @@ namespace Ardalis.Result.AspNetCore
 
                     var responseObject = resultStatusOptions.GetResponseObject(controller, result);
 
-                    // Populate ProblemDetails.Status to match the resolved HTTP status code (RFC 7807 section 3.1),
-                    // honoring any custom status-code mapping. Only set when unset to respect explicit values.
-                    if (responseObject is ProblemDetails problemDetails && problemDetails.Status is null)
-                        problemDetails.Status = statusCode;
+                    if (responseObject is ProblemDetails problemDetails)
+                    {
+                        // Populate ProblemDetails.Status to match the resolved HTTP status code (RFC 7807 section 3.1),
+                        // honoring any custom status-code mapping. Only set when unset to respect explicit values.
+                        if (problemDetails.Status is null)
+                            problemDetails.Status = statusCode;
+
+                        // Invoke the optional global customization hook (if configured), as the Minimal API
+                        // ToMinimalApiResult path already does, so consumers can localize/customize the
+                        // ProblemDetails Title/Detail on the MVC path too. See ResultProblemDetailsOptions.
+                        // Null by default, leaving the library's formatting unchanged.
+                        ResultProblemDetailsOptions.Customize?.Invoke(new ResultProblemDetailsContext
+                        {
+                            ResultStatus = result.Status,
+                            StatusCode = statusCode,
+                            Result = result,
+                            ProblemDetails = problemDetails
+                        });
+                    }
 
                     return controller.StatusCode(statusCode, responseObject);
             }
